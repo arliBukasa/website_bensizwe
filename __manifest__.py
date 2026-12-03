@@ -1,6 +1,6 @@
 {
     'name': 'website_bensizwe',
-    'version': '2.12',
+    'version': '2.13',
     'summary': 'Custom website module for Bensizwe with modern user space',
     'description': '''
     This module provides custom website functionalities for Bensizwe including:
@@ -15,6 +15,7 @@
     'category': 'Website',
     'depends': ['website', 'website_hr_recruitment', 'hr', 'website_blog', 'portal', 'mail', 'survey'],
     "data": [
+        "security/evaluation_security.xml",
         "security/ir.model.access.csv",
         "views/hr_applicant_views.xml",
         "views/snippets/options.xml",

@@ -7,6 +7,7 @@
     -->
     <record id="survey_trainer_evaluation_template" model="survey.survey">
         <field name="title">Fiche d'évaluation à chaud</field>
+        <field name="is_trainer_evaluation" eval="True"/>
         <field name="access_mode">token</field>
         <field name="users_login_required" eval="True"/>
         <field name="questions_layout">one_page</field>

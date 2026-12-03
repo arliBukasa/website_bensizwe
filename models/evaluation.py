@@ -13,7 +13,7 @@ accès « sur invitation » + connexion obligatoire ; la réponse est créée c�
 from collections import defaultdict
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 from markupsafe import Markup
 
 from odoo.tools import html_escape
@@ -35,6 +35,34 @@ class EvaluationUnavailable(UserError):
     def __init__(self, code):
         self.code = code
         super().__init__(EVALUATION_MESSAGES[code])
+
+
+TRAINING_USER = 'website_bensizwe.group_training_user'
+TRAINING_DIRECTION = 'website_bensizwe.group_training_direction'
+
+
+class SurveySurvey(models.Model):
+    _inherit = 'survey.survey'
+
+    is_trainer_evaluation = fields.Boolean(
+        string="Évaluation du formateur", index=True,
+        help="Réponses réservées à la Direction (groupe Formation : Direction).")
+
+    def _bsz_check_trainer_flag(self, vals_list):
+        """Seule la Direction peut retirer le marqueur (sinon les réponses deviendraient lisibles)."""
+        if self.env.su or self.env.user.has_group(TRAINING_DIRECTION):
+            return
+        if any('is_trainer_evaluation' in vals and not vals['is_trainer_evaluation'] for vals in vals_list)                 and (not self or any(self.mapped('is_trainer_evaluation'))):
+            raise AccessError(_("Seule la Direction peut retirer le statut « Évaluation du formateur » d'un sondage."))
+
+    def write(self, vals):
+        self._bsz_check_trainer_flag([vals])
+        return super().write(vals)
+
+    def _bsz_can_see_answers(self):
+        """Réponses visibles par l'utilisateur courant ? (fiches formateur : Direction uniquement)"""
+        self.ensure_one()
+        return not self.is_trainer_evaluation or self.env.su or self.env.user.has_group(TRAINING_DIRECTION)
 
 
 class SurveyUserInput(models.Model):
@@ -149,18 +177,18 @@ class WebsiteTraining(models.Model):
     _inherit = 'website.training'
 
     trainer_survey_id = fields.Many2one(
-        'survey.survey', string='Évaluation du formateur', copy=False, groups='survey.group_survey_user', ondelete='set null',
+        'survey.survey', string='Évaluation du formateur', copy=False, groups='website_bensizwe.group_training_user', ondelete='set null',
         help="Fiche d'évaluation à chaud remplie par les participants.")
     quiz_survey_id = fields.Many2one(
-        'survey.survey', string='Quiz des apprenants', copy=False, groups='survey.group_survey_user', ondelete='set null',
+        'survey.survey', string='Quiz des apprenants', copy=False, groups='website_bensizwe.group_training_user', ondelete='set null',
         help="Quiz noté (questions et réponses saisies dans Sondages), réservé aux participants.")
 
-    trainer_eval_count = fields.Integer(groups='survey.group_survey_user', compute='_compute_evaluation_stats', string='Évaluations reçues')
-    trainer_eval_avg = fields.Float(groups='survey.group_survey_user', compute='_compute_evaluation_stats', string='Note moyenne (/5)')
-    trainer_eval_summary = fields.Html(groups='survey.group_survey_user', compute='_compute_evaluation_stats', string='Synthèse', sanitize=False)
-    quiz_done_count = fields.Integer(groups='survey.group_survey_user', compute='_compute_evaluation_stats', string='Quiz passés')
-    quiz_success_count = fields.Integer(groups='survey.group_survey_user', compute='_compute_evaluation_stats', string='Quiz réussis')
-    quiz_avg_score = fields.Float(groups='survey.group_survey_user', compute='_compute_evaluation_stats', string='Score moyen (%)')
+    trainer_eval_count = fields.Integer(groups='website_bensizwe.group_training_direction', compute='_compute_evaluation_stats', string='Évaluations reçues')
+    trainer_eval_avg = fields.Float(groups='website_bensizwe.group_training_direction', compute='_compute_evaluation_stats', string='Note moyenne (/5)')
+    trainer_eval_summary = fields.Html(groups='website_bensizwe.group_training_direction', compute='_compute_evaluation_stats', string='Synthèse', sanitize=False)
+    quiz_done_count = fields.Integer(groups='website_bensizwe.group_training_user', compute='_compute_evaluation_stats', string='Quiz passés')
+    quiz_success_count = fields.Integer(groups='website_bensizwe.group_training_user', compute='_compute_evaluation_stats', string='Quiz réussis')
+    quiz_avg_score = fields.Float(groups='website_bensizwe.group_training_user', compute='_compute_evaluation_stats', string='Score moyen (%)')
 
     @api.depends('trainer_survey_id', 'quiz_survey_id', 'registration_ids.state')
     def _compute_evaluation_stats(self):
@@ -252,6 +280,7 @@ class WebsiteTraining(models.Model):
         survey = template.with_context(active_test=False).copy({
             'title': _("Évaluation à chaud – %s") % (self.name or ''),
             'description': self._evaluation_header_html() + Markup(template.description or ''),
+            'is_trainer_evaluation': True,
             'active': True,
         })
         self.trainer_survey_id = survey

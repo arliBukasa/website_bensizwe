@@ -8,7 +8,7 @@
         <field name="arch" type="xml">
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_view_evaluation_answers" type="object" class="oe_stat_button" icon="fa-star-half-o"
-                        groups="survey.group_survey_user"
+                        groups="website_bensizwe.group_training_direction"
                         attrs="{'invisible': [('trainer_survey_id', '=', False), ('quiz_survey_id', '=', False)]}">
                     <div class="o_field_widget o_stat_info">
                         <span class="o_stat_value"><field name="trainer_eval_avg" widget="float" digits="[16, 1]"/> / 5</span>
@@ -17,16 +17,17 @@
                 </button>
             </xpath>
             <xpath expr="//notebook" position="inside">
-                <page name="evaluations" string="Évaluations" groups="survey.group_survey_user">
+                <page name="evaluations" string="Évaluations" groups="website_bensizwe.group_training_user">
                     <p class="text-muted">
                         Seuls les participants (inscription confirmée) peuvent répondre, depuis leur espace
                         « Mes formations ». Chaque participant évalue une fois le formateur ; le quiz est noté.
+                        Les réponses aux évaluations du formateur sont réservées à la Direction.
                     </p>
                     <group>
                         <group string="Évaluation du formateur (à chaud)">
                             <field name="trainer_survey_id" readonly="1"
                                    attrs="{'invisible': [('trainer_survey_id', '=', False)]}"/>
-                            <div colspan="2" groups="survey.group_survey_user">
+                            <div colspan="2">
                                 <button name="action_create_trainer_survey" type="object" class="btn-primary"
                                         string="Créer la fiche d'évaluation" icon="fa-plus"
                                         attrs="{'invisible': [('trainer_survey_id', '!=', False)]}"/>
@@ -34,14 +35,14 @@
                                         string="Ouvrir la fiche" icon="fa-external-link"
                                         attrs="{'invisible': [('trainer_survey_id', '=', False)]}"/>
                             </div>
-                            <field name="trainer_eval_count" attrs="{'invisible': [('trainer_survey_id', '=', False)]}"/>
-                            <field name="trainer_eval_avg" widget="float" digits="[16, 2]"
+                            <field groups="website_bensizwe.group_training_direction" name="trainer_eval_count" attrs="{'invisible': [('trainer_survey_id', '=', False)]}"/>
+                            <field groups="website_bensizwe.group_training_direction" name="trainer_eval_avg" widget="float" digits="[16, 2]"
                                    attrs="{'invisible': [('trainer_survey_id', '=', False)]}"/>
                         </group>
                         <group string="Quiz des apprenants">
                             <field name="quiz_survey_id" readonly="1"
                                    attrs="{'invisible': [('quiz_survey_id', '=', False)]}"/>
-                            <div colspan="2" groups="survey.group_survey_user">
+                            <div colspan="2">
                                 <button name="action_create_quiz_survey" type="object" class="btn-primary"
                                         string="Créer le quiz" icon="fa-plus"
                                         attrs="{'invisible': [('quiz_survey_id', '!=', False)]}"/>
@@ -55,9 +56,9 @@
                                    attrs="{'invisible': [('quiz_survey_id', '=', False)]}"/>
                         </group>
                     </group>
-                    <separator string="Synthèse de l'évaluation (moyenne par critère, sur 5)"
+                    <separator groups="website_bensizwe.group_training_direction" string="Synthèse de l'évaluation (moyenne par critère, sur 5)"
                                attrs="{'invisible': [('trainer_eval_count', '=', 0)]}"/>
-                    <field name="trainer_eval_summary" nolabel="1"
+                    <field name="trainer_eval_summary" nolabel="1" groups="website_bensizwe.group_training_direction"
                            attrs="{'invisible': [('trainer_eval_count', '=', 0)]}"/>
                 </page>
             </xpath>

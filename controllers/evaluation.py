@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from werkzeug.exceptions import Forbidden
 from werkzeug.urls import url_encode
 
 from odoo import http
@@ -42,6 +43,14 @@ class SurveyTrainingEvaluation(Survey):
         if answer.training_registration_id:
             values['training_registration_id'] = answer.training_registration_id.id
         return values
+
+    @http.route()
+    def survey_report(self, survey, answer_token=None, **post):
+        # Résultats des évaluations du formateur : Direction uniquement (le contrôleur natif lit en sudo).
+        # with_user : contrôle avec l'utilisateur réel (pas en superutilisateur)
+        if not survey.sudo().with_user(request.env.user)._bsz_can_see_answers():
+            raise Forbidden()
+        return super().survey_report(survey, answer_token=answer_token, **post)
 
     @http.route()
     def survey_retry(self, survey_token, answer_token, **post):
