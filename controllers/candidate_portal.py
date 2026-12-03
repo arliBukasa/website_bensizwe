@@ -4,6 +4,7 @@ from odoo import http, fields
 from odoo.http import request
 from odoo.addons.portal.controllers.portal import CustomerPortal, pager as portal_pager
 from collections import OrderedDict
+from ..models.evaluation import EVALUATION_MESSAGES
 
 
 class CandidatePortal(CustomerPortal):
@@ -119,6 +120,7 @@ class CandidatePortal(CustomerPortal):
             'formation': registration.training_id,
             'user': request.env.user,
             'page_name': 'formation',
+            'eval_message': EVALUATION_MESSAGES.get(kw.get('eval_message') or ''),
         }
         
         return request.render("website_bensizwe.portal_formation_detail", values)

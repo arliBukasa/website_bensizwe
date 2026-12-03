@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Fiche formation : onglet Évaluations (formateur + quiz) -->
+    <record id="view_website_training_form_evaluation" model="ir.ui.view">
+        <field name="name">website.training.form.evaluation</field>
+        <field name="model">website.training</field>
+        <field name="inherit_id" ref="website_bensizwe.view_website_training_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_evaluation_answers" type="object" class="oe_stat_button" icon="fa-star-half-o"
+                        groups="survey.group_survey_user"
+                        attrs="{'invisible': [('trainer_survey_id', '=', False), ('quiz_survey_id', '=', False)]}">
+                    <div class="o_field_widget o_stat_info">
+                        <span class="o_stat_value"><field name="trainer_eval_avg" widget="float" digits="[16, 1]"/> / 5</span>
+                        <span class="o_stat_text">Évaluation (<field name="trainer_eval_count"/>)</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page name="evaluations" string="Évaluations" groups="survey.group_survey_user">
+                    <p class="text-muted">
+                        Seuls les participants (inscription confirmée) peuvent répondre, depuis leur espace
+                        « Mes formations ». Chaque participant évalue une fois le formateur ; le quiz est noté.
+                    </p>
+                    <group>
+                        <group string="Évaluation du formateur (à chaud)">
+                            <field name="trainer_survey_id" readonly="1"
+                                   attrs="{'invisible': [('trainer_survey_id', '=', False)]}"/>
+                            <div colspan="2" groups="survey.group_survey_user">
+                                <button name="action_create_trainer_survey" type="object" class="btn-primary"
+                                        string="Créer la fiche d'évaluation" icon="fa-plus"
+                                        attrs="{'invisible': [('trainer_survey_id', '!=', False)]}"/>
+                                <button name="action_open_trainer_survey" type="object" class="btn-secondary"
+                                        string="Ouvrir la fiche" icon="fa-external-link"
+                                        attrs="{'invisible': [('trainer_survey_id', '=', False)]}"/>
+                            </div>
+                            <field name="trainer_eval_count" attrs="{'invisible': [('trainer_survey_id', '=', False)]}"/>
+                            <field name="trainer_eval_avg" widget="float" digits="[16, 2]"
+                                   attrs="{'invisible': [('trainer_survey_id', '=', False)]}"/>
+                        </group>
+                        <group string="Quiz des apprenants">
+                            <field name="quiz_survey_id" readonly="1"
+                                   attrs="{'invisible': [('quiz_survey_id', '=', False)]}"/>
+                            <div colspan="2" groups="survey.group_survey_user">
+                                <button name="action_create_quiz_survey" type="object" class="btn-primary"
+                                        string="Créer le quiz" icon="fa-plus"
+                                        attrs="{'invisible': [('quiz_survey_id', '!=', False)]}"/>
+                                <button name="action_open_quiz_survey" type="object" class="btn-secondary"
+                                        string="Saisir / modifier les questions" icon="fa-pencil"
+                                        attrs="{'invisible': [('quiz_survey_id', '=', False)]}"/>
+                            </div>
+                            <field name="quiz_done_count" attrs="{'invisible': [('quiz_survey_id', '=', False)]}"/>
+                            <field name="quiz_success_count" attrs="{'invisible': [('quiz_survey_id', '=', False)]}"/>
+                            <field name="quiz_avg_score" widget="float" digits="[16, 1]"
+                                   attrs="{'invisible': [('quiz_survey_id', '=', False)]}"/>
+                        </group>
+                    </group>
+                    <separator string="Synthèse de l'évaluation (moyenne par critère, sur 5)"
+                               attrs="{'invisible': [('trainer_eval_count', '=', 0)]}"/>
+                    <field name="trainer_eval_summary" nolabel="1"
+                           attrs="{'invisible': [('trainer_eval_count', '=', 0)]}"/>
+                </page>
+            </xpath>
+            <!-- Suivi par participant dans la liste des inscriptions -->
+            <xpath expr="//field[@name='registration_ids']/tree/field[@name='certificate_code']" position="after">
+                <field name="trainer_eval_state" optional="show" widget="badge"
+                       decoration-success="trainer_eval_state == 'done'" decoration-warning="trainer_eval_state == 'todo'"/>
+                <field name="quiz_state" optional="show" widget="badge"
+                       decoration-success="quiz_state == 'passed'" decoration-danger="quiz_state in ('failed', 'exhausted')"
+                       decoration-warning="quiz_state == 'todo'"/>
+                <field name="quiz_score" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Réponses : filtre / regroupement par formation -->
+    <record id="survey_user_input_search_training" model="ir.ui.view">
+        <field name="name">survey.user_input.search.training</field>
+        <field name="model">survey.user_input</field>
+        <field name="inherit_id" ref="survey.survey_user_input_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='survey_id']" position="after">
+                <field name="training_id"/>
+            </xpath>
+            <xpath expr="//filter[@name='group_by_survey']" position="after">
+                <filter name="group_by_training" string="Formation" context="{'group_by': 'training_id'}"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="survey_user_input_tree_training" model="ir.ui.view">
+        <field name="name">survey.user_input.tree.training</field>
+        <field name="model">survey.user_input</field>
+        <field name="inherit_id" ref="survey.survey_user_input_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='survey_id']" position="after">
+                <field name="training_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Page de fin du sondage : retour vers la formation du participant -->
+    <template id="survey_fill_form_done_training" inherit_id="survey.survey_fill_form_done" name="Bensizwe : retour formation">
+        <xpath expr="//div[hasclass('o_survey_finished')]" position="inside">
+            <div t-if="bsz_registration" class="mt-4">
+                <a t-attf-href="/my/formation/#{bsz_registration.id}" class="btn btn-primary">
+                    <i class="fa fa-arrow-left me-2"></i>Retour à ma formation
+                </a>
+            </div>
+        </xpath>
+    </template>
+</odoo>

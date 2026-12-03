@@ -81,6 +81,10 @@
                           <small class="text-muted">
                             #<t t-esc="registration.id"/>
                           </small>
+                          <span t-if="registration.trainer_eval_state == 'todo' or registration.quiz_state == 'todo'"
+                                class="badge bg-warning text-dark">
+                            <i class="fa fa-bell-o me-1"></i>Évaluation à faire
+                          </span>
                           <a t-attf-href="/my/formation/#{registration.id}" class="btn btn-outline-primary btn-sm">
                             <i class="fa fa-eye me-1"></i>Détails
                           </a>
@@ -191,6 +195,30 @@
                         <i class="fa fa-arrow-left me-2"></i>Retour à mes formations
                       </a>
                       
+                      <!-- Évaluations : réservées aux participants (contrôle serveur dans la route) -->
+                      <t t-if="registration.state == 'confirmed'">
+                        <a t-if="registration.trainer_eval_state == 'todo'"
+                           t-attf-href="/my/formation/#{registration.id}/evaluation/trainer" class="btn btn-primary">
+                          <i class="fa fa-star-half-o me-2"></i>Évaluer la formation et le formateur
+                        </a>
+                        <span t-elif="registration.trainer_eval_state == 'done'" class="btn btn-outline-success disabled" aria-disabled="true">
+                          <i class="fa fa-check me-2"></i>Évaluation envoyée, merci
+                        </span>
+                        <a t-if="registration.quiz_state in ('todo', 'failed')"
+                           t-attf-href="/my/formation/#{registration.id}/evaluation/quiz" class="btn btn-primary">
+                          <i class="fa fa-pencil-square-o me-2"></i>
+                          <t t-if="registration.quiz_state == 'todo'">Passer le quiz</t>
+                          <t t-else="">Repasser le quiz (meilleur score : <t t-esc="'%.0f' % registration.quiz_score"/> %)</t>
+                        </a>
+                        <span t-elif="registration.quiz_state == 'passed'" class="btn btn-outline-success disabled" aria-disabled="true">
+                          <i class="fa fa-trophy me-2"></i>Quiz réussi (<t t-esc="'%.0f' % registration.quiz_score"/> %)
+                        </span>
+                        <span t-elif="registration.quiz_state == 'exhausted'" class="btn btn-outline-secondary disabled" aria-disabled="true">
+                          <i class="fa fa-times me-2"></i>Quiz non réussi, tentatives épuisées (meilleur score : <t t-esc="'%.0f' % registration.quiz_score"/> %)
+                        </span>
+                      </t>
+                      <div t-if="eval_message" class="alert alert-info mb-0" role="status" t-esc="eval_message"/>
+
                       <t t-if="registration.state == 'registered'">
                         <a href="/formations" class="btn btn-primary">
                           <i class="fa fa-graduation-cap me-2"></i>Voir d'autres formations

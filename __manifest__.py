@@ -1,6 +1,6 @@
 {
     'name': 'website_bensizwe',
-    'version': '2.11',
+    'version': '2.12',
     'summary': 'Custom website module for Bensizwe with modern user space',
     'description': '''
     This module provides custom website functionalities for Bensizwe including:
@@ -13,7 +13,7 @@
     'author': 'Bensizwe Development Team',
     'website': 'http://www.bensizwe.com',
     'category': 'Website',
-    'depends': ['website', 'website_hr_recruitment', 'hr', 'website_blog', 'portal', 'mail'],
+    'depends': ['website', 'website_hr_recruitment', 'hr', 'website_blog', 'portal', 'mail', 'survey'],
     "data": [
         "security/ir.model.access.csv",
         "views/hr_applicant_views.xml",
@@ -43,6 +43,8 @@
         "report/training_participants_report.xml",
         "views/website_training_registration_views.xml",
         "views/website_user_training_views.xml",
+        "data/trainer_evaluation_survey.xml",
+        "views/training_evaluation_views.xml",
     ],
     'assets': {
         'web.assets_frontend': [

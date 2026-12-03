@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!--
+        Fiche d'évaluation à chaud (modèle) : reprise de « Fiche d'évaluation à chaud.docx ».
+        Chaque formation en reçoit une copie (en-tête : formation, durée, formateur), répondue par ses participants.
+        noupdate : le modèle reste modifiable dans Sondages sans être écrasé par les mises à jour du module.
+    -->
+    <record id="survey_trainer_evaluation_template" model="survey.survey">
+        <field name="title">Fiche d'évaluation à chaud</field>
+        <field name="access_mode">token</field>
+        <field name="users_login_required" eval="True"/>
+        <field name="questions_layout">one_page</field>
+        <field name="scoring_type">no_scoring</field>
+        <field name="is_attempts_limited" eval="True"/>
+        <field name="attempts_limit">1</field>
+        <field name="users_can_go_back" eval="True"/>
+        <field name="description" type="html">
+            <p>L'objectif de ce questionnaire est d'évaluer le contenu du cours et les performances du formateur.
+               Il sera apprécié que vous remplissiez ce questionnaire honnêtement.</p>
+            <p>Cotez chaque affirmation : <strong>1</strong> Pas bien · <strong>2</strong> Un peu bien ·
+               <strong>3</strong> Bien · <strong>4</strong> Très bien · <strong>5</strong> Excellent</p>
+        </field>
+        <field name="description_done" type="html">
+            <p>Merci ! Vos commentaires permettront de hausser la qualité de la formation et de s'améliorer.</p>
+        </field>
+    </record>
+
+    <!-- ÉVALUATION DU COURS -->
+    <record id="survey_trainer_eval_q_course" model="survey.question">
+        <field name="survey_id" ref="survey_trainer_evaluation_template"/>
+        <field name="sequence">10</field>
+        <field name="title">Évaluation du cours</field>
+        <field name="question_type">matrix</field>
+        <field name="matrix_subtype">simple</field>
+        <field name="constr_mandatory" eval="True"/>
+        <field name="constr_error_msg">Merci de coter chaque affirmation.</field>
+    </record>
+    <record id="survey_trainer_eval_course_r1" model="survey.question.answer"><field name="matrix_question_id" ref="survey_trainer_eval_q_course"/><field name="sequence">1</field><field name="value">Le contenu de ce cours est-il conforme à vos attentes ?</field></record>
+    <record id="survey_trainer_eval_course_r2" model="survey.question.answer"><field name="matrix_question_id" ref="survey_trainer_eval_q_course"/><field name="sequence">2</field><field name="value">Le travail a-t-il été beaucoup fait pendant ce cours ?</field></record>
+    <record id="survey_trainer_eval_course_r3" model="survey.question.answer"><field name="matrix_question_id" ref="survey_trainer_eval_q_course"/><field name="sequence">3</field><field name="value">Le temps alloué à chaque sujet était-il suffisant ?</field></record>
+    <record id="survey_trainer_eval_course_r4" model="survey.question.answer"><field name="matrix_question_id" ref="survey_trainer_eval_q_course"/><field name="sequence">4</field><field name="value">Avez-vous acquis de nouvelles connaissances grâce à ce cours ?</field></record>
+    <record id="survey_trainer_eval_course_r5" model="survey.question.answer"><field name="matrix_question_id" ref="survey_trainer_eval_q_course"/><field name="sequence">5</field><field name="value">Le cours a-t-il été utile dans votre développement personnel ?</field></record>
+    <record id="survey_trainer_eval_course_c1" model="survey.question.answer"><field name="question_id" ref="survey_trainer_eval_q_course"/><field name="sequence">1</field><field name="value">1 – Pas bien</field><field name="answer_score">1</field></record>
+    <record id="survey_trainer_eval_course_c2" model="survey.question.answer"><field name="question_id" ref="survey_trainer_eval_q_course"/><field name="sequence">2</field><field name="value">2 – Un peu bien</field><field name="answer_score">2</field></record>
+    <record id="survey_trainer_eval_course_c3" model="survey.question.answer"><field name="question_id" ref="survey_trainer_eval_q_course"/><field name="sequence">3</field><field name="value">3 – Bien</field><field name="answer_score">3</field></record>
+    <record id="survey_trainer_eval_course_c4" model="survey.question.answer"><field name="question_id" ref="survey_trainer_eval_q_course"/><field name="sequence">4</field><field name="value">4 – Très bien</field><field name="answer_score">4</field></record>
+    <record id="survey_trainer_eval_course_c5" model="survey.question.answer"><field name="question_id" ref="survey_trainer_eval_q_course"/><field name="sequence">5</field><field name="value">5 – Excellent</field><field name="answer_score">5</field></record>
+
+    <!-- ÉVALUATION DU FORMATEUR -->
+    <record id="survey_trainer_eval_q_trainer" model="survey.question">
+        <field name="survey_id" ref="survey_trainer_evaluation_template"/>
+        <field name="sequence">20</field>
+        <field name="title">Évaluation du formateur</field>
+        <field name="question_type">matrix</field>
+        <field name="matrix_subtype">simple</field>
+        <field name="constr_mandatory" eval="True"/>
+        <field name="constr_error_msg">Merci de coter chaque affirmation.</field>
+    </record>
+    <record id="survey_trainer_eval_trainer_r1" model="survey.question.answer"><field name="matrix_question_id" ref="survey_trainer_eval_q_trainer"/><field name="sequence">1</field><field name="value">Le formateur était-il bien préparé ?</field></record>
+    <record id="survey_trainer_eval_trainer_r2" model="survey.question.answer"><field name="matrix_question_id" ref="survey_trainer_eval_q_trainer"/><field name="sequence">2</field><field name="value">A-t-il énoncé les objectifs et l'importance de la leçon ?</field></record>
+    <record id="survey_trainer_eval_trainer_r3" model="survey.question.answer"><field name="matrix_question_id" ref="survey_trainer_eval_q_trainer"/><field name="sequence">3</field><field name="value">A-t-il suffisamment utilisé les médias ?</field></record>
+    <record id="survey_trainer_eval_trainer_r4" model="survey.question.answer"><field name="matrix_question_id" ref="survey_trainer_eval_q_trainer"/><field name="sequence">4</field><field name="value">A-t-il accordé suffisamment de temps pour les questions ?</field></record>
+    <record id="survey_trainer_eval_trainer_r5" model="survey.question.answer"><field name="matrix_question_id" ref="survey_trainer_eval_q_trainer"/><field name="sequence">5</field><field name="value">A-t-il réussi à retenir votre intérêt ?</field></record>
+    <record id="survey_trainer_eval_trainer_r6" model="survey.question.answer"><field name="matrix_question_id" ref="survey_trainer_eval_q_trainer"/><field name="sequence">6</field><field name="value">A-t-il suffisamment utilisé le jeu de rôle ?</field></record>
+    <record id="survey_trainer_eval_trainer_c1" model="survey.question.answer"><field name="question_id" ref="survey_trainer_eval_q_trainer"/><field name="sequence">1</field><field name="value">1 – Pas bien</field><field name="answer_score">1</field></record>
+    <record id="survey_trainer_eval_trainer_c2" model="survey.question.answer"><field name="question_id" ref="survey_trainer_eval_q_trainer"/><field name="sequence">2</field><field name="value">2 – Un peu bien</field><field name="answer_score">2</field></record>
+    <record id="survey_trainer_eval_trainer_c3" model="survey.question.answer"><field name="question_id" ref="survey_trainer_eval_q_trainer"/><field name="sequence">3</field><field name="value">3 – Bien</field><field name="answer_score">3</field></record>
+    <record id="survey_trainer_eval_trainer_c4" model="survey.question.answer"><field name="question_id" ref="survey_trainer_eval_q_trainer"/><field name="sequence">4</field><field name="value">4 – Très bien</field><field name="answer_score">4</field></record>
+    <record id="survey_trainer_eval_trainer_c5" model="survey.question.answer"><field name="question_id" ref="survey_trainer_eval_q_trainer"/><field name="sequence">5</field><field name="value">5 – Excellent</field><field name="answer_score">5</field></record>
+
+    <!-- COMMENTAIRES -->
+    <record id="survey_trainer_eval_q_comments" model="survey.question">
+        <field name="survey_id" ref="survey_trainer_evaluation_template"/>
+        <field name="sequence">30</field>
+        <field name="title">Commentaires</field>
+        <field name="question_type">text_box</field>
+        <field name="description" type="html"><p>Vos commentaires permettront de hausser la qualité de la formation et de s'améliorer.</p></field>
+    </record>
+</odoo>
