@@ -7,8 +7,13 @@ class WebsiteTrainingController(http.Controller):
     @http.route('/formations/liste', type='json', auth='public')
     def get_paginated_trainings(self, page=1, per_page=6):
         offset = (page - 1) * per_page
-        trainings = request.env['website.training'].sudo().search([("is_published","=",True)], offset=offset, limit=per_page)
-        total = request.env['website.training'].sudo().search_count([])
+        Training = request.env['website.training'].sudo()
+        domain = [("is_published", "=", True)]
+        # Les formations les plus récentes d'abord (sans date de début : en fin de liste)
+        ordered_ids = (Training.search(domain + [('date_start', '!=', False)], order='date_start desc, id desc').ids
+                       + Training.search(domain + [('date_start', '=', False)], order='id desc').ids)
+        trainings = Training.browse(ordered_ids[offset:offset + per_page])
+        total = len(ordered_ids)
         # get the website domain
         #get the base url
         base_url = request.env['ir.config_parameter'].sudo().get_param('web.base.url')
