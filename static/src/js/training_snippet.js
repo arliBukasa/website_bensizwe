@@ -37,7 +37,7 @@ odoo.define('website_training.snippet', function (require) {
                         <div class="col-md-4 mb-4">
                              <a href="${training.url}" class="text-decoration-none">
                             <div class="card h-100 shadow-sm">
-                                <img class="card-img-top  w-100 h-100" src="data:image/png;base64,${training.header}" alt="${training.name}" style="object-fit: cover; border-top-left-radius: 0.25rem; border-top-right-radius: 0.25rem;"/>
+                                <img class="card-img-top  w-100 h-100" src="${training.header_url || '/web/static/img/placeholder.png'}" loading="lazy" alt="${training.name}" style="object-fit: cover; border-top-left-radius: 0.25rem; border-top-right-radius: 0.25rem;"/>
                                 <div class="card-body" style="text-align: center;">
                                     <h4 class="card-title text-o-color-2"><strong>${training.name}</strong></h4>
                                     <p class="card-text text-muted small text-600">

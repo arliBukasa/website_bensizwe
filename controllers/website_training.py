@@ -20,13 +20,14 @@ class WebsiteTrainingController(http.Controller):
         logging.info(f"================ Domain: {base_url}")
         values = [{
             'name': t.name,
-            'description': t.description,
             'date_start': t.date_start,
             'date_end': t.date_end,
             'cout': t.cout,
             'status': t.status,
-            'header': t.header,
-            'image': t.image,
+            # Lien vers l'image (redimensionnée, mise en cache par le navigateur) plutôt que le
+            # contenu base64 : la page passait de ~2,8 Mo à quelques Ko de données.
+            'header_url': '/web/image/website.training/%s/header/640x400?unique=%s' % (
+                t.id, int(t.write_date.timestamp()) if t.write_date else 0) if t.header else False,
             # create url from domain
             
 
