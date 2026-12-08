@@ -190,6 +190,16 @@ class WebsiteTraining(models.Model):
     quiz_success_count = fields.Integer(groups='website_bensizwe.group_training_user', compute='_compute_evaluation_stats', string='Quiz réussis')
     quiz_avg_score = fields.Float(groups='website_bensizwe.group_training_user', compute='_compute_evaluation_stats', string='Score moyen (%)')
 
+    def _bsz_check_survey_link(self, vals_list):
+        if (any({'trainer_survey_id', 'quiz_survey_id'} & {k for k, v in vals.items() if v} for vals in vals_list)
+                and not self.env.su and not self.env.user.has_group(TRAINING_USER)):
+            raise AccessError(_("Seul le personnel Formation peut lier une fiche d'évaluation ou un quiz."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._bsz_check_survey_link(vals_list)
+        return super().create(vals_list)
+
     def write(self, vals):
         # Lien vers les sondages : modifiable uniquement par le personnel Formation (les champs restent
         # lisibles par tous, sinon le formulaire plante pour les utilisateurs sans groupe Formation).
