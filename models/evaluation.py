@@ -177,10 +177,10 @@ class WebsiteTraining(models.Model):
     _inherit = 'website.training'
 
     trainer_survey_id = fields.Many2one(
-        'survey.survey', string='Évaluation du formateur', copy=False, groups='website_bensizwe.group_training_user', ondelete='set null',
+        'survey.survey', string='Évaluation du formateur', copy=False, ondelete='set null',
         help="Fiche d'évaluation à chaud remplie par les participants.")
     quiz_survey_id = fields.Many2one(
-        'survey.survey', string='Quiz des apprenants', copy=False, groups='website_bensizwe.group_training_user', ondelete='set null',
+        'survey.survey', string='Quiz des apprenants', copy=False, ondelete='set null',
         help="Quiz noté (questions et réponses saisies dans Sondages), réservé aux participants.")
 
     trainer_eval_count = fields.Integer(groups='website_bensizwe.group_training_direction', compute='_compute_evaluation_stats', string='Évaluations reçues')
@@ -189,6 +189,14 @@ class WebsiteTraining(models.Model):
     quiz_done_count = fields.Integer(groups='website_bensizwe.group_training_user', compute='_compute_evaluation_stats', string='Quiz passés')
     quiz_success_count = fields.Integer(groups='website_bensizwe.group_training_user', compute='_compute_evaluation_stats', string='Quiz réussis')
     quiz_avg_score = fields.Float(groups='website_bensizwe.group_training_user', compute='_compute_evaluation_stats', string='Score moyen (%)')
+
+    def write(self, vals):
+        # Lien vers les sondages : modifiable uniquement par le personnel Formation (les champs restent
+        # lisibles par tous, sinon le formulaire plante pour les utilisateurs sans groupe Formation).
+        if ({'trainer_survey_id', 'quiz_survey_id'} & set(vals) and not self.env.su
+                and not self.env.user.has_group(TRAINING_USER)):
+            raise AccessError(_("Seul le personnel Formation peut lier une fiche d'évaluation ou un quiz."))
+        return super().write(vals)
 
     @api.depends('trainer_survey_id', 'quiz_survey_id', 'registration_ids.state')
     def _compute_evaluation_stats(self):
